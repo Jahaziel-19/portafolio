@@ -1389,6 +1389,10 @@ textarea.form-control {
   align-items: start;
 }
 
+.details-divider > * {
+  min-width: 0;
+}
+
 .details-left h2 {
   font-size: clamp(2rem, 3.6vw, 2.75rem);
   margin-bottom: 14px;
@@ -1416,8 +1420,14 @@ textarea.form-control {
 /* Desktop: no marquee, just wrap */
 .project-stack-icons .tech-track {
   animation: none;
-  width: auto;
+  width: 100%;
   flex-wrap: wrap;
+}
+
+.project-stack-icons .tech-set {
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-right: 0;
 }
 
 /* Mobile: enable marquee */
@@ -1430,6 +1440,11 @@ textarea.form-control {
     animation: tech-scroll 22s linear infinite;
     width: max-content;
     flex-wrap: nowrap;
+  }
+  .project-stack-icons .tech-set {
+    flex-wrap: nowrap;
+    gap: 28px;
+    padding-right: 28px;
   }
   .project-stack-icons .tech-set[aria-hidden="true"] {
     display: flex;
@@ -1460,7 +1475,7 @@ textarea.form-control {
 
 .arch-item {
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: 190px minmax(0, 1fr);
   gap: 24px;
   padding: 24px 0;
   border-top: 1px solid var(--line);
