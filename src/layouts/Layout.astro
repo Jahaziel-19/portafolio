@@ -1,43 +1,131 @@
 ---
-import '@fontsource/inter';
+import '../styles/portfolio.css';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { projectsByLang } from '../data/projects';
 
 interface Props {
-	title: string;
-    description?: string;
-    lang?: string;
+  title?: string;
+  description?: string;
 }
 
-const { title, description = "Portafolio de Jesús Jahaziel Sánchez Vázquez - Python Developer", lang = "en" } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const title = Astro.props.title ?? t('seo.title');
+const description = Astro.props.description ?? t('seo.description');
+const keywords = t('seo.keywords');
+
+const siteBase = Astro.site?.toString().replace(/\/$/, '') || 'https://jahaziel.is-a.dev';
+const canonicalPath = lang === 'en' ? '/en/' : '/';
+const canonicalUrl = `${siteBase}${canonicalPath}`;
+const esUrl = `${siteBase}/`;
+const enUrl = `${siteBase}/en/`;
+const ogImageUrl = `${siteBase}/og-image.png`;
+
+const projects = projectsByLang[lang];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${siteBase}/#person`,
+      name: 'Jesús Jahaziel Sánchez Vázquez',
+      alternateName: 'Jahaziel Vázquez',
+      url: siteBase,
+      email: 'mailto:jahazielvazquez19@gmail.com',
+      jobTitle: lang === 'es' ? 'Desarrollador de Software Backend' : 'Backend Software Developer',
+      knowsAbout: ['Python', 'Django', 'Flask', 'PostgreSQL', 'REST APIs', 'React', 'Docker', 'Linux', 'Git'],
+      sameAs: [
+        'https://github.com/Jahaziel-19',
+        'https://www.linkedin.com/in/jahaziel-vazquez',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteBase}/#website`,
+      url: canonicalUrl,
+      name: 'JV. — Jahaziel Vázquez',
+      inLanguage: lang,
+      author: { '@id': `${siteBase}/#person` },
+    },
+    {
+      '@type': 'ItemList',
+      name: t('projects.heading'),
+      itemListElement: projects.map((project, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'SoftwareApplication',
+          name: project.title,
+          description: project.synopsis,
+          applicationCategory: 'WebApplication',
+          url: project.liveUrl || `${canonicalUrl}#proyecto/${project.id}`,
+        },
+      })),
+    },
+  ],
+};
 ---
 
 <!doctype html>
-<html lang={lang} class="scroll-smooth">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="description" content={description} />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
-	</head>
-	<body class="bg-slate-900 text-slate-100 font-sans antialiased selection:bg-primary selection:text-white">
-		<slot />
-	</body>
-</html>
+<html lang={lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#13151b" id="metaThemeColor" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="author" content="Jesús Jahaziel Sánchez Vázquez" />
+    <meta name="robots" content="index, follow" />
 
-<style is:global>
-	/* Custom scrollbar */
-	::-webkit-scrollbar {
-		width: 10px;
-	}
-	::-webkit-scrollbar-track {
-		background: #0f172a;
-	}
-	::-webkit-scrollbar-thumb {
-		background: #334155;
-		border-radius: 5px;
-	}
-	::-webkit-scrollbar-thumb:hover {
-		background: #475569;
-	}
-</style>
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="es" href={esUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={esUrl} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="JV. — Jahaziel Vázquez" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_MX'} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('jv-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.dataset.theme = theme;
+          var meta = document.getElementById('metaThemeColor');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#13151b' : '#ebe9e3');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

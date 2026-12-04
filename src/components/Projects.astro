@@ -1,54 +1,164 @@
 ---
-import ProjectCard from './ProjectCard';
-import type { ImageMetadata } from 'astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
-import { projects as projectsData } from '../data/projects';
+import { projectsByLang } from '../data/projects';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-
-// Import all images from the projects folder
-const allImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/projects/**/*.{jpeg,jpg,png,gif,webp,JPEG,JPG,PNG,GIF,WEBP}');
-
-// Helper function to get images for a specific project folder
-async function getProjectImages(folderName: string) {
-  const images: string[] = [];
-  
-  for (const path in allImages) {
-    if (path.includes(`/projects/${folderName}/`)) {
-      const imageModule = await allImages[path]();
-      images.push(imageModule.default.src);
-    }
-  }
-  
-  return images;
-}
-
-// Enrich projects with images
-const projects = await Promise.all(projectsData[lang].map(async (project) => {
-  const images = await getProjectImages(project.imageFolder);
-  // Fallback if no images found in folder
-  if (images.length === 0) {
-      // Use placeholder or keep empty to show "No images"
-      // For now, let's keep it empty so user knows they need to add images
-  }
-  return { ...project, images };
-}));
+const projects = projectsByLang[lang];
+const totalLabel = `01 — ${String(projects.length).padStart(2, '0')}`;
 ---
 
-<section id="projects" class="py-20">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16">
-      <h2 class="text-3xl md:text-4xl font-bold mb-4">{t('projects.title')}</h2>
-      <div class="w-20 h-1 bg-primary mx-auto rounded-full"></div>
-      <p class="mt-4 text-slate-400 max-w-2xl mx-auto">
-        {t('projects.description')}
-      </p>
+<section id="proyectos">
+  <div class="projects-layout">
+    <div class="section-head reveal">
+      <h2><span class="underline">{t('projects.heading')}</span></h2>
+      <span class="count">{totalLabel}</span>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div class="projects-list">
       {projects.map((project) => (
-        <ProjectCard client:visible project={project} />
+        <article class="project reveal" data-project={project.id}>
+          <div class="project-copy">
+            <h3>
+              {project.title}
+              <span class={`status${project.isPrototype ? ' proto' : ''}`}>{project.status}</span>
+            </h3>
+            <p>{project.shortDescription}</p>
+            <div class="tags">
+              {project.tags.map((tag) => (
+                <span class="tag">{tag}</span>
+              ))}
+            </div>
+            <button type="button" class="case-link" data-open-project={project.id}>
+              {t('projects.viewMore')} <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+
+          <div
+            class="visual"
+            data-open-project={project.id}
+            role="button"
+            tabindex="0"
+            aria-label={project.mockupAriaLabel}
+          >
+            {project.mockupType === 'gpi-cards' && (
+              <>
+                <div class="browser">
+                  <div class="browserbar"><i></i><i></i><i></i></div>
+                  <div class="dash">
+                    <div class="dash-title">
+                      <span>{lang === 'es' ? 'Panel de fidelización' : 'Loyalty panel'}</span>
+                      <span>{lang === 'es' ? 'Vista general' : 'Overview'}</span>
+                    </div>
+                    <div class="metric">
+                      <small>{lang === 'es' ? 'CLIENTES REGISTRADOS' : 'REGISTERED CLIENTS'}</small>
+                      <b>—</b>
+                    </div>
+                    <div class="metric">
+                      <small>{lang === 'es' ? 'RECOMPENSAS' : 'REWARDS'}</small>
+                      <b>—</b>
+                    </div>
+                    <div class="chart"></div>
+                  </div>
+                </div>
+                <div class="phone-card">
+                  <div class="cup" aria-hidden="true">☕</div>
+                  <small>{lang === 'es' ? 'Tarjeta de lealtad' : 'Loyalty card'}</small>
+                </div>
+              </>
+            )}
+
+            {project.mockupType === 'office-express' && (
+              <div class="browser">
+                <div class="browserbar"><i></i><i></i><i></i></div>
+                <div class="dash-title" style="padding:14px 16px 0">
+                  <span>Office Express</span>
+                  <span>{lang === 'es' ? 'Catálogo' : 'Catalog'}</span>
+                </div>
+                <div class="catalog">
+                  <div class="product-tile">
+                    <div class="product-art" aria-hidden="true">📘</div>
+                    <small>{lang === 'es' ? 'Cuadernos' : 'Notebooks'}</small>
+                  </div>
+                  <div class="product-tile">
+                    <div class="product-art" aria-hidden="true">✏️</div>
+                    <small>{lang === 'es' ? 'Escritura' : 'Writing'}</small>
+                  </div>
+                  <div class="product-tile">
+                    <div class="product-art" aria-hidden="true">📐</div>
+                    <small>{lang === 'es' ? 'Escolar' : 'School'}</small>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {project.mockupType === 'gpi-descubre' && (
+              <div class="browser">
+                <div class="browserbar"><i></i><i></i><i></i></div>
+                <div class="dash">
+                  <div class="dash-title">
+                    <span>{lang === 'es' ? 'Descubre lugares' : 'Discover places'}</span>
+                    <span>{lang === 'es' ? 'Explorar' : 'Explore'}</span>
+                  </div>
+                  <div class="metric" style="grid-column:1/-1">
+                    <small>{lang === 'es' ? 'CAFETERÍAS CERCA DE TI' : 'COFFEE SHOPS NEAR YOU'}</small>
+                    <b>{lang === 'es' ? 'Encuentra tu próximo café.' : 'Find your next coffee.'}</b>
+                  </div>
+                  <div class="metric">
+                    <small>{lang === 'es' ? 'RESEÑAS' : 'REVIEWS'}</small>
+                    <b>{lang === 'es' ? 'Opiniones' : 'Ratings'}</b>
+                  </div>
+                  <div class="metric">
+                    <small>{lang === 'es' ? 'LUGARES' : 'PLACES'}</small>
+                    <b>{lang === 'es' ? 'Favoritos' : 'Favorites'}</b>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {project.mockupType === 'mercadito' && (
+              <div class="browser">
+                <div class="browserbar"><i></i><i></i><i></i></div>
+                <div class="dash">
+                  <div class="dash-title">
+                    <span>Mercadito API</span>
+                    <span>Flask</span>
+                  </div>
+                  <div class="metric">
+                    <small>{lang === 'es' ? 'PEDIDOS' : 'ORDERS'}</small>
+                    <b>{lang === 'es' ? 'Seguimiento' : 'Tracking'}</b>
+                  </div>
+                  <div class="metric">
+                    <small>{lang === 'es' ? 'ALERTAS' : 'ALERTS'}</small>
+                    <b>Flask-Mail</b>
+                  </div>
+                  <div class="chart"></div>
+                </div>
+              </div>
+            )}
+
+            {project.mockupType === 'inventario' && (
+              <div class="browser">
+                <div class="browserbar"><i></i><i></i><i></i></div>
+                <div class="dash">
+                  <div class="dash-title">
+                    <span>{lang === 'es' ? 'Inventario Universitario' : 'University Inventory'}</span>
+                    <span>REST API</span>
+                  </div>
+                  <div class="metric">
+                    <small>{lang === 'es' ? 'EXISTENCIAS' : 'STOCK'}</small>
+                    <b>PostgreSQL</b>
+                  </div>
+                  <div class="metric">
+                    <small>{lang === 'es' ? 'ACCESO' : 'ACCESS'}</small>
+                    <b>{lang === 'es' ? 'Por roles' : 'Role-based'}</b>
+                  </div>
+                  <div class="chart"></div>
+                </div>
+              </div>
+            )}
+          </div>
+        </article>
       ))}
     </div>
   </div>

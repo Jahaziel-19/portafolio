@@ -1,0 +1,285 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { projectsByLang } from '../data/projects';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const projects = projectsByLang[lang];
+const nextLangHref = lang === 'es' ? '/en' : '/';
+const currentYear = new Date().getFullYear();
+const firstProject = projects[0];
+---
+
+<div id="projectView" class="view-hidden" aria-live="polite">
+  <header class="topbar">
+    <nav class="wrap nav-bar" aria-label="Navegación del proyecto">
+      <a class="brand" href="#inicio" id="projectBrandBtn" aria-label={t('nav.homeLabel')}>JV.</a>
+      <div class="navlinks">
+        <a href="#projectHeroSection" class="is-active" data-project-scroll="projectHeroSection" data-project-spy="projectHeroSection">
+          {firstProject.title}
+        </a>
+        <a href="#multimedia" data-project-scroll="multimedia" data-project-spy="multimedia">{t('project.nav.media')}</a>
+        <a href="#detalles" data-project-scroll="detalles" data-project-spy="detalles">{t('project.nav.arch')}</a>
+      </div>
+      <div class="navright">
+        <a
+          class="lang-pill"
+          id="projectLangSwitch"
+          href={nextLangHref}
+          aria-label={t('nav.langSwitchLabel')}
+          title={t('nav.langSwitchLabel')}
+        >
+          {t('nav.langSwitch')}
+        </a>
+        <button
+          class="theme"
+          id="projectThemeToggle"
+          type="button"
+          aria-label={t('nav.themeToggle')}
+          title={t('nav.themeToggle')}
+        >
+          ☾
+        </button>
+        <button type="button" class="back-pill" id="backToProjectsBtn">{t('project.back')}</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero estilo Netflix con flechas discretas laterales -->
+    <section class="netflix-hero" id="projectHeroSection">
+      <div
+        class="netflix-backdrop"
+        id="netflixBackdrop"
+        style={`background-image: ${firstProject.backdropCss};`}
+      ></div>
+
+      <button
+        type="button"
+        class="edge-nav-btn edge-prev"
+        id="heroPrevProjectBtn"
+        aria-label={t('project.nav.prev')}
+        title={t('project.nav.prev')}
+      >‹</button>
+      <button
+        type="button"
+        class="edge-nav-btn edge-next"
+        id="heroNextProjectBtn"
+        aria-label={t('project.nav.next')}
+        title={t('project.nav.next')}
+      >›</button>
+
+      <div class="netflix-hero-inner">
+        <div class="hero-copy-stagger" id="heroCopyStagger">
+          <div class="netflix-meta">
+            <span class={`netflix-badge${firstProject.isPrototype ? ' proto' : ''}`} id="netflixStatus">
+              {firstProject.status}
+            </span>
+            <span class="netflix-tags-line" id="netflixMetaLine">{firstProject.metaLine}</span>
+          </div>
+          <h1 class="netflix-title" id="netflixTitle">{firstProject.title}</h1>
+          <p class="netflix-synopsis" id="netflixSynopsis">{firstProject.synopsis}</p>
+
+          <!-- Acciones con únicamente iconos en la vista de detalle -->
+          <div class="netflix-actions">
+            <a
+              class="circle-action primary-icon"
+              id="netflixLiveBtn"
+              href={firstProject.liveUrl || '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('project.actions.live')}
+              title={t('project.actions.live')}
+              style={firstProject.liveUrl ? '' : 'display:none'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm-2 16H5V7h7V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h-2v7h-5z" />
+              </svg>
+            </a>
+            <a
+              class="circle-action"
+              id="netflixGithubBtn"
+              href={firstProject.githubUrl || '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('project.actions.github')}
+              title={t('project.actions.github')}
+              style={firstProject.githubUrl ? '' : 'display:none'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
+            </a>
+            <button
+              type="button"
+              class="circle-action"
+              id="netflixDemoScrollBtn"
+              aria-label={t('project.actions.video')}
+              title={t('project.actions.video')}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="circle-action"
+              id="netflixArchScrollBtn"
+              aria-label={t('project.actions.arch')}
+              title={t('project.actions.arch')}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barras horizontales de cambio rápido entre los proyectos -->
+        <div class="carousel-bars" role="tablist" aria-label={t('projects.heading')}>
+          {projects.map((p, idx) => (
+            <button
+              type="button"
+              class={`carousel-bar${idx === 0 ? ' active' : ''}`}
+              data-switch-project={p.id}
+              aria-label={p.title}
+              title={p.title}
+            ></button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Multimedia (pestañas Video demo / Galería) -->
+    <section class="media-section" id="multimedia">
+      <div class="wrap media-body-fade" id="mediaBodyContainer">
+        <div class="media-toolbar">
+          <div class="media-tabs" id="mediaTabs" role="tablist" aria-label={t('project.media.galleryLabel')}>
+            <button
+              type="button"
+              class="media-tab active"
+              data-media-tab="video"
+              id="videoTabBtn"
+              role="tab"
+              aria-selected="true"
+            >
+              <span aria-hidden="true">▶</span> {t('project.media.tabVideo')}
+            </button>
+            <button
+              type="button"
+              class="media-tab"
+              data-media-tab="galeria"
+              role="tab"
+              aria-selected="false"
+            >
+              <span aria-hidden="true">◫</span> {t('project.media.tabImages')}
+            </button>
+          </div>
+          <span class="count" id="mediaContextLabel">{t('project.media.contextVideo')}</span>
+        </div>
+
+        <!-- Panel Video demo (se oculta si el proyecto no tiene video) -->
+        <div class="media-panel" id="videoPanel" role="tabpanel">
+          <div class="player-outer">
+            <div class="player-screen">
+              <div class="player-header">
+                <span id="playerCaption">{firstProject.playerCaption}</span>
+                <span id="playerBadge">{t('project.player.typeMp4')}</span>
+              </div>
+
+              <div class="player-stage" id="playerStage">
+                <!-- Se renderiza dinámicamente: <video> MP4/Cloudinary, <iframe> Drive/YouTube o placeholder -->
+              </div>
+
+              <div class="player-progress-wrap">
+                <div class="player-controls-row" id="nativeVideoControls" style="display:none; margin-bottom:10px;">
+                  <button type="button" class="player-mini-btn" id="videoPlayPauseBtn">
+                    {t('project.player.play')}
+                  </button>
+                  <span id="videoTimeLabel" style="font-size:.78rem; color:var(--muted);">00:00 / 00:00</span>
+                  <button
+                    type="button"
+                    class="player-mini-btn"
+                    id="videoFullscreenBtn"
+                    style="margin-left:auto;"
+                  >
+                    ⛶
+                  </button>
+                </div>
+                <div class="player-bar" id="playerBar" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="player-bar-fill" id="playerBarFill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Galería Masonry escalonada -->
+        <div class="media-panel view-hidden" id="galleryPanel" role="tabpanel">
+          <div class="masonry-gallery" id="masonryGallery"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Detalles del proyecto -->
+    <section class="details-section" id="detalles">
+      <div class="wrap">
+        <div class="details-divider">
+          <div class="details-left">
+            <h2><span class="underline">{t('project.details.heading')}</span></h2>
+            <p>{t('project.details.subtitle')}</p>
+            <div class="project-stack-icons" id="projectStackIcons"></div>
+          </div>
+
+          <div>
+            <div class="arch-list" id="archList"></div>
+            <div class="arch-dots" id="archDots" aria-label={t('project.details.pagination')}>
+              <button type="button" class="arch-dot active" data-arch-idx="0" aria-label="1"></button>
+              <button type="button" class="arch-dot" data-arch-idx="1" aria-label="2"></button>
+              <button type="button" class="arch-dot" data-arch-idx="2" aria-label="3"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegación discreta inferior Anterior / Siguiente -->
+        <div class="project-pager">
+          <button type="button" class="pager-btn prev" id="footerPrevProjectBtn" aria-label={t('project.nav.prev')}>
+            ← {t('project.pager.prev')}
+          </button>
+          <button type="button" class="pager-btn next" id="footerNextProjectBtn" aria-label={t('project.nav.next')}>
+            {t('project.pager.next')} →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      © <span class="js-year">{currentYear}</span> {t('footer.copy')}
+    </div>
+  </footer>
+</div>
+
+<!-- Lightbox de Galería -->
+<dialog class="gallery-lightbox" id="galleryLightbox" aria-labelledby="lightboxTitle">
+  <div class="lightbox-top">
+    <div>
+      <h3 id="lightboxTitle"></h3>
+      <p id="lightboxSub"></p>
+    </div>
+    <button
+      type="button"
+      class="dialog-x"
+      id="closeLightboxBtn"
+      aria-label={t('project.media.closeLightbox')}
+      title={t('project.media.closeLightbox')}
+    >
+      ×
+    </button>
+  </div>
+  <div class="lightbox-stage" id="lightboxStage"></div>
+</dialog>
+
+<!-- Toast de confirmación (formulario de contacto) -->
+<div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>

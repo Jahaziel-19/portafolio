@@ -1,0 +1,56 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { HOME_TECH_KEYS, TECH_ICONS } from '../data/techIcons';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<section class="about" id="sobre-mi">
+  <div class="section-sticky-head reveal">
+    <h2><span class="underline">{t('about.heading')}</span></h2>
+  </div>
+  <div class="about-content reveal">
+    <p class="about-copy">
+      {t('about.bioPrefix')}<strong>{t('about.bioStrong')}</strong>{t('about.bioSuffix')}
+    </p>
+    <div class="tech-marquee" aria-label={t('about.marqueeLabel')}>
+      <div class="tech-track">
+        <div class="tech-set">
+          {HOME_TECH_KEYS.map((key) => {
+            const tech = TECH_ICONS[key];
+            return (
+              <span class="tech-item" title={tech.label}>
+                <img
+                  src={tech.src}
+                  alt={tech.label}
+                  width="38"
+                  height="38"
+                  loading="lazy"
+                  class={tech.className || ''}
+                />
+              </span>
+            );
+          })}
+        </div>
+        <div class="tech-set" aria-hidden="true">
+          {HOME_TECH_KEYS.map((key) => {
+            const tech = TECH_ICONS[key];
+            return (
+              <span class="tech-item" title={tech.label}>
+                <img
+                  src={tech.src}
+                  alt=""
+                  width="38"
+                  height="38"
+                  loading="lazy"
+                  class={tech.className || ''}
+                />
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

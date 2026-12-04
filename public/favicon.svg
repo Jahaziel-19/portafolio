@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="16" fill="#1b1e27" />
+  <circle cx="48" cy="18" r="10" fill="#3549c4" />
+  <path d="M48 18 A10 10 0 0 1 38 28 L48 28 Z" fill="#bddf63" />
+  <text x="11" y="45" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="28" letter-spacing="-2" fill="#f7f5f0">JV</text>
+  <circle cx="51" cy="43" r="3.8" fill="#bddf63" />
+</svg>

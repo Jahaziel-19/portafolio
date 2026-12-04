@@ -1,0 +1,815 @@
+---
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Projects from './Projects.astro';
+import About from './About.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+import ProjectDetailView from './ProjectDetailView.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { projectsByLang } from '../data/projects';
+import { TECH_ICONS } from '../data/techIcons';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const projects = projectsByLang[lang];
+---
+
+<div id="homeView">
+  <Header />
+  <main>
+    <div class="wrap">
+      <Hero />
+      <Projects />
+      <About />
+      <Contact />
+    </div>
+  </main>
+  <Footer />
+</div>
+
+<ProjectDetailView />
+
+<script
+  define:vars={{
+    projects,
+    techIcons: TECH_ICONS,
+    lang,
+    playerStrings: {
+      typeMp4: t('project.player.typeMp4'),
+      typeEmbed: t('project.player.typeEmbed'),
+      play: t('project.player.play'),
+      pause: t('project.player.pause'),
+      comingSoon: t('project.player.comingSoon'),
+      comingSoonDesc: t('project.player.comingSoonDesc'),
+    },
+    mediaStrings: {
+      contextVideo: t('project.media.contextVideo'),
+      contextGallery: t('project.media.contextGallery'),
+      openImage: t('project.media.openImage'),
+    },
+    pagerLabels: {
+      prev: t('project.pager.prev'),
+      next: t('project.pager.next'),
+    },
+  }}
+>
+  // 1. Tema claro / oscuro sincronizado en ambas vistas
+  const root = document.documentElement;
+  const metaThemeColor = document.getElementById('metaThemeColor');
+  const themeBtns = [document.getElementById('themeToggle'), document.getElementById('projectThemeToggle')];
+
+  function syncThemeIcons() {
+    const isDark = root.dataset.theme === 'dark';
+    const icon = isDark ? '☀' : '☾';
+    themeBtns.forEach((btn) => {
+      if (btn) btn.textContent = icon;
+    });
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', isDark ? '#13151b' : '#ebe9e3');
+    }
+  }
+  syncThemeIcons();
+
+  themeBtns.forEach((btn) => {
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('jv-theme', root.dataset.theme);
+      } catch {}
+      syncThemeIcons();
+    });
+  });
+
+  // 2. Parallax Hero y revelado por scroll
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const layers = [...document.querySelectorAll('[data-parallax]')];
+  if (!reduceMotion && window.matchMedia('(pointer:fine)').matches && layers.length) {
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            const y = window.scrollY;
+            layers.forEach((el) => {
+              const speed = Number(el.dataset.parallax);
+              el.style.setProperty('--py', `${y * speed * 0.22}px`);
+            });
+            ticking = false;
+          });
+          ticking = true;
+        }
+      },
+      { passive: true },
+    );
+
+    document.addEventListener(
+      'mousemove',
+      (e) => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 18;
+        layers.forEach((el) => {
+          const speed = Number(el.dataset.parallax);
+          el.style.setProperty('--px', `${x * speed}px`);
+        });
+      },
+      { passive: true },
+    );
+  }
+
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 },
+  );
+  document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+  // Menú móvil
+  const homeMenuToggle = document.getElementById('homeMenuToggle');
+  const homeNavLinks = document.getElementById('homeNavLinks');
+  if (homeMenuToggle && homeNavLinks) {
+    homeMenuToggle.addEventListener('click', () => {
+      const open = homeNavLinks.classList.toggle('mobile-open');
+      homeMenuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    homeNavLinks.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => {
+        homeNavLinks.classList.remove('mobile-open');
+        homeMenuToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // 3. Reproductor embebido (Cloudinary/MP4, Google Drive, YouTube o placeholder)
+  function getYoutubeId(url) {
+    const match = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
+    return match && match[2].length === 11 ? match[2] : null;
+  }
+
+  function getGoogleDriveId(url) {
+    const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    return match ? match[1] : null;
+  }
+
+  function formatSeconds(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const mins = Math.floor(sec / 60);
+    const secs = Math.floor(sec % 60);
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  const playerStage = document.getElementById('playerStage');
+  const playerCaption = document.getElementById('playerCaption');
+  const playerBadge = document.getElementById('playerBadge');
+  const playerBar = document.getElementById('playerBar');
+  const playerBarFill = document.getElementById('playerBarFill');
+  const nativeVideoControls = document.getElementById('nativeVideoControls');
+  const videoPlayPauseBtn = document.getElementById('videoPlayPauseBtn');
+  const videoTimeLabel = document.getElementById('videoTimeLabel');
+  const videoFullscreenBtn = document.getElementById('videoFullscreenBtn');
+
+  let activeVideoEl = null;
+
+  // Multimedia: pestañas (Video demo / Galería) + galería masonry + lightbox
+  const mediaTabs = document.getElementById('mediaTabs');
+  const videoPanel = document.getElementById('videoPanel');
+  const galleryPanel = document.getElementById('galleryPanel');
+  const mediaContextLabel = document.getElementById('mediaContextLabel');
+  const videoTabBtn = document.getElementById('videoTabBtn');
+  const masonryGalleryEl = document.getElementById('masonryGallery');
+  const galleryLightbox = document.getElementById('galleryLightbox');
+  const lightboxTitle = document.getElementById('lightboxTitle');
+  const lightboxSub = document.getElementById('lightboxSub');
+  const lightboxStage = document.getElementById('lightboxStage');
+  const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+  const heroCopyStaggerEl = document.getElementById('heroCopyStagger');
+  const mediaBodyContainer = document.getElementById('mediaBodyContainer');
+  const netflixBackdropEl = document.getElementById('netflixBackdrop');
+
+  function cleanupPlayer() {
+    if (activeVideoEl) {
+      activeVideoEl.pause();
+      activeVideoEl.removeAttribute('src');
+      activeVideoEl.load();
+      activeVideoEl = null;
+    }
+    if (nativeVideoControls) nativeVideoControls.style.display = 'none';
+    if (playerBarFill) playerBarFill.style.width = '36%';
+    if (playerBar) playerBar.setAttribute('aria-valuenow', '36');
+  }
+
+  function renderProjectVideo(project) {
+    cleanupPlayer();
+    if (!playerStage) return;
+
+    const url = (project.videoUrl || '').trim();
+    if (!url) {
+      if (playerBadge) playerBadge.textContent = playerStrings.typeMp4;
+      playerStage.innerHTML = `
+        <div class="video-placeholder">
+          <div class="video-placeholder-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <h3>${playerStrings.comingSoon}</h3>
+          <p>${playerStrings.comingSoonDesc}</p>
+        </div>
+      `;
+      return;
+    }
+
+    const ytId = getYoutubeId(url);
+    const gdId = getGoogleDriveId(url);
+
+    if (ytId) {
+      if (playerBadge) playerBadge.textContent = 'YOUTUBE';
+      if (playerBarFill) playerBarFill.style.width = '100%';
+      playerStage.innerHTML = `
+        <div class="video-frame-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/${ytId}"
+            title="${project.title}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            loading="lazy"
+          ></iframe>
+        </div>
+      `;
+      return;
+    }
+
+    if (gdId) {
+      if (playerBadge) playerBadge.textContent = playerStrings.typeEmbed;
+      if (playerBarFill) playerBarFill.style.width = '100%';
+      playerStage.innerHTML = `
+        <div class="video-frame-wrap">
+          <iframe
+            src="https://drive.google.com/file/d/${gdId}/preview"
+            title="${project.title}"
+            allow="autoplay"
+            allowfullscreen
+            loading="lazy"
+          ></iframe>
+        </div>
+      `;
+      return;
+    }
+
+    // Video directo (Cloudinary MP4 / WebM) con barra de progreso personalizada sincronizada
+    if (playerBadge) playerBadge.textContent = playerStrings.typeMp4;
+    if (playerBarFill) playerBarFill.style.width = '0%';
+    if (nativeVideoControls) nativeVideoControls.style.display = 'flex';
+    if (videoPlayPauseBtn) videoPlayPauseBtn.textContent = playerStrings.play;
+    if (videoTimeLabel) videoTimeLabel.textContent = '00:00 / 00:00';
+
+    playerStage.innerHTML = `
+      <div class="video-frame-wrap">
+        <video id="projectNativeVideo" playsinline preload="metadata" src="${url}"${project.gallery && project.gallery[0] ? ` poster="${project.gallery[0].src}"` : ''}></video>
+        <button type="button" class="video-overlay-play" id="videoOverlayPlay" aria-label="${playerStrings.play}">
+          <span class="play-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+    `;
+
+    const videoEl = document.getElementById('projectNativeVideo');
+    const overlayPlay = document.getElementById('videoOverlayPlay');
+    if (!videoEl) return;
+    activeVideoEl = videoEl;
+
+    const togglePlay = () => {
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {});
+      } else {
+        videoEl.pause();
+      }
+    };
+
+    if (overlayPlay) overlayPlay.addEventListener('click', togglePlay);
+    videoEl.addEventListener('click', togglePlay);
+    if (videoPlayPauseBtn) videoPlayPauseBtn.onclick = togglePlay;
+
+    videoEl.addEventListener('play', () => {
+      if (overlayPlay) overlayPlay.classList.add('hidden');
+      if (videoPlayPauseBtn) videoPlayPauseBtn.textContent = playerStrings.pause;
+    });
+
+    videoEl.addEventListener('pause', () => {
+      if (overlayPlay) overlayPlay.classList.remove('hidden');
+      if (videoPlayPauseBtn) videoPlayPauseBtn.textContent = playerStrings.play;
+    });
+
+    videoEl.addEventListener('loadedmetadata', () => {
+      if (videoTimeLabel) {
+        videoTimeLabel.textContent = `00:00 / ${formatSeconds(videoEl.duration)}`;
+      }
+    });
+
+    videoEl.addEventListener('timeupdate', () => {
+      if (!videoEl.duration) return;
+      const pct = Math.min(100, Math.max(0, (videoEl.currentTime / videoEl.duration) * 100));
+      if (playerBarFill) playerBarFill.style.width = `${pct}%`;
+      if (playerBar) playerBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+      if (videoTimeLabel) {
+        videoTimeLabel.textContent = `${formatSeconds(videoEl.currentTime)} / ${formatSeconds(videoEl.duration)}`;
+      }
+    });
+
+    if (videoFullscreenBtn) {
+      videoFullscreenBtn.onclick = () => {
+        if (videoEl.requestFullscreen) videoEl.requestFullscreen();
+      };
+    }
+  }
+
+  if (playerBar) {
+    playerBar.addEventListener('click', (e) => {
+      if (!activeVideoEl || !activeVideoEl.duration) return;
+      const rect = playerBar.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      activeVideoEl.currentTime = ratio * activeVideoEl.duration;
+    });
+  }
+
+  // 3b. Pestañas Video demo / Galería y Lightbox de la galería
+  function setActiveMediaTab(tabName) {
+    const showVideo = tabName === 'video';
+    document.querySelectorAll('[data-media-tab]').forEach((btn) => {
+      const isActive = btn.dataset.mediaTab === tabName;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+    if (galleryPanel) galleryPanel.classList.toggle('view-hidden', showVideo);
+    if (videoPanel) videoPanel.classList.toggle('view-hidden', !showVideo);
+    if (!showVideo && activeVideoEl && !activeVideoEl.paused) activeVideoEl.pause();
+    if (mediaContextLabel) {
+      mediaContextLabel.textContent = showVideo
+        ? mediaStrings.contextVideo
+        : mediaStrings.contextGallery;
+    }
+  }
+
+  function closeGalleryLightbox() {
+    if (galleryLightbox && galleryLightbox.open) galleryLightbox.close();
+  }
+
+  function openGalleryLightbox(item) {
+    if (!galleryLightbox || !item) return;
+    if (lightboxTitle) lightboxTitle.textContent = item.title;
+    if (lightboxSub) lightboxSub.textContent = item.subtitle;
+    if (lightboxStage) {
+      lightboxStage.innerHTML = `<img src="${item.src}" alt="${item.alt}" loading="lazy" />`;
+    }
+    galleryLightbox.showModal();
+  }
+
+  document.querySelectorAll('[data-media-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => setActiveMediaTab(btn.dataset.mediaTab));
+  });
+
+  if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', closeGalleryLightbox);
+  if (galleryLightbox) {
+    galleryLightbox.addEventListener('click', (e) => {
+      if (e.target === galleryLightbox) closeGalleryLightbox();
+    });
+  }
+
+  // 4. Navegación SPA por hash (#proyecto/<slug>)
+  const projectsMap = Object.fromEntries(projects.map((p) => [p.id, p]));
+  const homeView = document.getElementById('homeView');
+  const projectView = document.getElementById('projectView');
+  const archListEl = document.getElementById('archList');
+  const archDots = document.querySelectorAll('.arch-dot');
+
+  const projectOrder = projects.map((p) => p.id);
+  let currentProjectId = projectOrder[0];
+  let isTransitioningProject = false;
+
+  function getAdjacentProjects(projectId) {
+    const idx = projectOrder.indexOf(projectId);
+    const len = projectOrder.length;
+    const prevIdx = (idx - 1 + len) % len;
+    const nextIdx = (idx + 1) % len;
+    return { prev: projectsMap[projectOrder[prevIdx]], next: projectsMap[projectOrder[nextIdx]] };
+  }
+
+  function updateArchDots(activeIndex) {
+    archDots.forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === activeIndex);
+    });
+  }
+
+  function renderProjectPage(projectId) {
+    const data = projectsMap[projectId] || projects[0];
+    currentProjectId = data.id;
+    closeGalleryLightbox();
+
+    if (netflixBackdropEl) netflixBackdropEl.style.backgroundImage = data.backdropCss;
+
+    const statusEl = document.getElementById('netflixStatus');
+    if (statusEl) {
+      statusEl.textContent = data.status;
+      statusEl.className = data.isPrototype ? 'netflix-badge proto' : 'netflix-badge';
+    }
+
+    const metaLineEl = document.getElementById('netflixMetaLine');
+    if (metaLineEl) metaLineEl.textContent = data.metaLine;
+
+    const titleEl = document.getElementById('netflixTitle');
+    if (titleEl) titleEl.textContent = data.title;
+
+    const projectNavBtn = document.querySelector('[data-project-scroll="projectHeroSection"]');
+    if (projectNavBtn) projectNavBtn.textContent = data.title;
+
+    const synopsisEl = document.getElementById('netflixSynopsis');
+    if (synopsisEl) synopsisEl.textContent = data.synopsis;
+
+    const liveBtn = document.getElementById('netflixLiveBtn');
+    if (liveBtn) {
+      if (data.liveUrl) {
+        liveBtn.href = data.liveUrl;
+        liveBtn.style.display = 'grid';
+      } else {
+        liveBtn.style.display = 'none';
+      }
+    }
+
+    const githubBtn = document.getElementById('netflixGithubBtn');
+    if (githubBtn) {
+      if (data.githubUrl) {
+        githubBtn.href = data.githubUrl;
+        githubBtn.style.display = 'grid';
+      } else {
+        githubBtn.style.display = 'none';
+      }
+    }
+
+    document.querySelectorAll('.carousel-bar').forEach((bar) => {
+      bar.classList.toggle('active', bar.dataset.switchProject === data.id);
+    });
+
+    // Controles de proyecto anterior / siguiente (flechas laterales y pager inferior)
+    const { prev, next } = getAdjacentProjects(data.id);
+    const heroPrevBtn = document.getElementById('heroPrevProjectBtn');
+    const heroNextBtn = document.getElementById('heroNextProjectBtn');
+    const footerPrevBtn = document.getElementById('footerPrevProjectBtn');
+    const footerNextBtn = document.getElementById('footerNextProjectBtn');
+    if (heroPrevBtn) heroPrevBtn.title = `${pagerLabels.prev}: ${prev.title}`;
+    if (heroNextBtn) heroNextBtn.title = `${pagerLabels.next}: ${next.title}`;
+    if (footerPrevBtn) footerPrevBtn.title = `${pagerLabels.prev}: ${prev.title}`;
+    if (footerNextBtn) footerNextBtn.title = `${pagerLabels.next}: ${next.title}`;
+
+    // Pestañas Video demo / Galería según disponibilidad de video
+    const demoHeroBtn = document.getElementById('netflixDemoScrollBtn');
+    if (data.hasVideo) {
+      if (mediaTabs) mediaTabs.classList.remove('view-hidden');
+      if (videoTabBtn) videoTabBtn.classList.remove('view-hidden');
+      if (demoHeroBtn) demoHeroBtn.classList.remove('view-hidden');
+      setActiveMediaTab('video');
+    } else {
+      if (mediaTabs) mediaTabs.classList.add('view-hidden');
+      if (demoHeroBtn) demoHeroBtn.classList.add('view-hidden');
+      setActiveMediaTab('galeria');
+    }
+
+    if (playerCaption) playerCaption.textContent = data.playerCaption;
+    renderProjectVideo(data);
+
+    // Galería Masonry con capturas reales + apertura en Lightbox
+    const galleryItems = data.gallery || [];
+    if (masonryGalleryEl) {
+      masonryGalleryEl.innerHTML = galleryItems
+        .map(
+          (item, idx) => `
+        <article class="masonry-card" data-gallery-idx="${idx}" tabindex="0" role="button" aria-label="${mediaStrings.openImage}: ${item.title}">
+          <div class="masonry-frame"><img src="${item.src}" alt="${item.alt}" loading="lazy" /></div>
+          <div class="masonry-caption">
+            <h3 class="masonry-title">${item.title}</h3>
+            <p class="masonry-sub">${item.subtitle}</p>
+          </div>
+        </article>`,
+        )
+        .join('');
+
+      masonryGalleryEl.querySelectorAll('.masonry-card').forEach((card) => {
+        const idx = Number(card.dataset.galleryIdx);
+        const open = () => openGalleryLightbox(galleryItems[idx]);
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    const stackContainer = document.getElementById('projectStackIcons');
+    if (stackContainer) {
+      const iconsHtml = data.stack
+        .map((key) => {
+          const icon = techIcons[key];
+          return icon ? `<span class="stack-badge" title="${icon.label}"><img src="${icon.src}" alt="${icon.label}" width="38" height="38" loading="lazy" class="${icon.className || ''}" /></span>` : '';
+        })
+        .join('');
+      stackContainer.innerHTML = `<div class="tech-track"><div class="tech-set">${iconsHtml}</div><div class="tech-set" aria-hidden="true">${iconsHtml}</div></div>`;
+      stackContainer.classList.add('tech-marquee');
+    }
+
+    if (archListEl) {
+      archListEl.innerHTML = data.details
+        .map(
+          (d) => `
+          <div class="arch-item">
+            <div class="arch-label">${d.label}</div>
+            <p class="arch-desc">${d.text}</p>
+          </div>
+        `,
+        )
+        .join('');
+      archListEl.scrollLeft = 0;
+      updateArchDots(0);
+    }
+
+    const projectLangSwitch = document.getElementById('projectLangSwitch');
+    if (projectLangSwitch) {
+      const basePath = lang === 'es' ? '/en' : '/';
+      projectLangSwitch.href = `${basePath}#proyecto/${data.id}`;
+    }
+  }
+
+  function openProjectRoute(projectId, pushHash = true, direction = null) {
+    const wasAlreadyInProjectView = projectView && !projectView.classList.contains('view-hidden');
+
+    if (wasAlreadyInProjectView && direction && projectId !== currentProjectId) {
+      if (isTransitioningProject) return;
+      isTransitioningProject = true;
+
+      const leaveClass = direction === 'prev' ? 'is-leaving-prev' : 'is-leaving-next';
+      const enterClass = direction === 'prev' ? 'is-entering-prev' : 'is-entering-next';
+
+      // La imagen de fondo se desliza lateralmente y el texto entra escalonado en vertical
+      if (netflixBackdropEl) netflixBackdropEl.classList.add(leaveClass);
+      if (heroCopyStaggerEl) heroCopyStaggerEl.classList.add('is-text-leaving');
+      if (mediaBodyContainer) mediaBodyContainer.classList.add('is-fading');
+
+      setTimeout(() => {
+        renderProjectPage(projectId);
+        if (pushHash) {
+          history.pushState({ project: projectId }, '', `#proyecto/${projectId}`);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        updateScrollSpy();
+
+        if (netflixBackdropEl) {
+          netflixBackdropEl.classList.remove(leaveClass);
+          netflixBackdropEl.classList.add(enterClass);
+          void netflixBackdropEl.offsetWidth; // fuerza reflow
+          netflixBackdropEl.classList.remove(enterClass);
+        }
+        if (heroCopyStaggerEl) {
+          heroCopyStaggerEl.classList.remove('is-text-leaving');
+          heroCopyStaggerEl.classList.add('is-text-entering');
+          void heroCopyStaggerEl.offsetWidth; // fuerza reflow
+          heroCopyStaggerEl.classList.remove('is-text-entering');
+        }
+        if (mediaBodyContainer) mediaBodyContainer.classList.remove('is-fading');
+
+        setTimeout(() => {
+          isTransitioningProject = false;
+        }, 380);
+      }, 190);
+      return;
+    }
+
+    renderProjectPage(projectId);
+    if (homeView) homeView.classList.add('view-hidden');
+    if (projectView) {
+      projectView.classList.remove('view-hidden');
+      projectView.classList.remove('view-fade-enter');
+      void projectView.offsetWidth;
+      projectView.classList.add('view-fade-enter');
+    }
+    updateScrollSpy();
+    if (pushHash) {
+      history.pushState({ project: projectId }, '', `#proyecto/${projectId}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function returnToHome(scrollToSection = null, pushHash = true) {
+    cleanupPlayer();
+    closeGalleryLightbox();
+    if (projectView) projectView.classList.add('view-hidden');
+    if (homeView) {
+      homeView.classList.remove('view-hidden');
+      homeView.classList.remove('view-fade-enter');
+      void homeView.offsetWidth;
+      homeView.classList.add('view-fade-enter');
+    }
+    updateScrollSpy();
+    if (pushHash) {
+      history.pushState({}, '', scrollToSection ? `#${scrollToSection}` : '#inicio');
+    }
+    if (scrollToSection) {
+      const target = document.getElementById(scrollToSection);
+      if (target) {
+        target.scrollIntoView({ behavior: 'instant' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  document.querySelectorAll('[data-open-project]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      openProjectRoute(el.dataset.openProject, true);
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openProjectRoute(el.dataset.openProject, true);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-switch-project]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.switchProject;
+      const currIdx = projectOrder.indexOf(currentProjectId);
+      const nextIdx = projectOrder.indexOf(targetId);
+      const dir = nextIdx < currIdx ? 'prev' : 'next';
+      openProjectRoute(targetId, true, dir);
+    });
+  });
+
+  // Flechas laterales y pager inferior (Anterior / Siguiente)
+  function goPrevProject() {
+    const { prev } = getAdjacentProjects(currentProjectId);
+    openProjectRoute(prev.id, true, 'prev');
+  }
+  function goNextProject() {
+    const { next } = getAdjacentProjects(currentProjectId);
+    openProjectRoute(next.id, true, 'next');
+  }
+  ['heroPrevProjectBtn', 'footerPrevProjectBtn'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', goPrevProject);
+  });
+  ['heroNextProjectBtn', 'footerNextProjectBtn'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', goNextProject);
+  });
+
+  // Gesto táctil de deslizar (swipe) en móvil para cambiar de proyecto
+  const projectHeroEl = document.getElementById('projectHeroSection');
+  let touchStartX = 0;
+  let touchStartY = 0;
+  if (projectHeroEl) {
+    projectHeroEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    projectHeroEl.addEventListener(
+      'touchend',
+      (e) => {
+        if (!touchStartX || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        touchStartX = 0;
+        touchStartY = 0;
+        // Solo si el desplazamiento es claramente horizontal y supera 50px
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) {
+            goNextProject();
+          } else {
+            goPrevProject();
+          }
+        }
+      },
+      { passive: true },
+    );
+  }
+
+  const backBtn = document.getElementById('backToProjectsBtn');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => returnToHome('proyectos', true));
+  }
+
+  const brandBtn = document.getElementById('projectBrandBtn');
+  if (brandBtn) {
+    brandBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      returnToHome('inicio', true);
+    });
+  }
+
+  document.querySelectorAll('[data-project-scroll]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById(link.dataset.projectScroll);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  const demoScrollBtn = document.getElementById('netflixDemoScrollBtn');
+  if (demoScrollBtn) {
+    demoScrollBtn.addEventListener('click', () => {
+      setActiveMediaTab('video');
+      const el = document.getElementById('multimedia');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  const archScrollBtn = document.getElementById('netflixArchScrollBtn');
+  if (archScrollBtn) {
+    archScrollBtn.addEventListener('click', () => {
+      const el = document.getElementById('detalles');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  if (archListEl) {
+    archListEl.addEventListener(
+      'scroll',
+      () => {
+        if (!archListEl.clientWidth) return;
+        const idx = Math.round(archListEl.scrollLeft / archListEl.clientWidth);
+        updateArchDots(Math.min(2, Math.max(0, idx)));
+      },
+      { passive: true },
+    );
+  }
+
+  archDots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      if (!archListEl) return;
+      const idx = Number(dot.dataset.archIdx);
+      archListEl.scrollTo({ left: idx * archListEl.clientWidth, behavior: 'smooth' });
+      updateArchDots(idx);
+    });
+  });
+
+  // Scrollspy: mantiene resaltado el enlace del nav de la sección visible
+  function updateScrollSpy() {
+    const inProject = projectView && !projectView.classList.contains('view-hidden');
+    const offset = 150;
+
+    if (inProject) {
+      const sections = ['projectHeroSection', 'multimedia', 'detalles'];
+      let activeId = sections[0];
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= offset) activeId = id;
+      }
+      document.querySelectorAll('[data-project-spy]').forEach((link) => {
+        link.classList.toggle('is-active', link.dataset.projectSpy === activeId);
+      });
+    } else {
+      const sections = ['proyectos', 'sobre-mi', 'contacto'];
+      let activeId = '';
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= offset) activeId = id;
+      }
+      document.querySelectorAll('[data-home-spy]').forEach((link) => {
+        link.classList.toggle('is-active', link.dataset.homeSpy === activeId);
+      });
+    }
+  }
+
+  window.addEventListener('scroll', updateScrollSpy, { passive: true });
+  updateScrollSpy();
+
+  function handleHashRoute() {
+    const hash = window.location.hash;
+    if (hash.startsWith('#proyecto/')) {
+      const slug = hash.replace('#proyecto/', '').trim();
+      if (projectsMap[slug]) {
+        openProjectRoute(slug, false);
+        return;
+      }
+    }
+    if (projectView && !projectView.classList.contains('view-hidden')) {
+      returnToHome(hash ? hash.replace('#', '') : null, false);
+    }
+  }
+
+  window.addEventListener('popstate', handleHashRoute);
+  if (window.location.hash.startsWith('#proyecto/')) {
+    handleHashRoute();
+  }
+</script>

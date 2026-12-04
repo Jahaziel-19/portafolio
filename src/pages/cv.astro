@@ -4,7 +4,7 @@ import { Mail, MapPin, Phone, Github, Linkedin, Globe, Printer, ArrowLeft } from
 
 const personalInfo = {
   name: "JESÚS JAHAZIEL SÁNCHEZ VÁZQUEZ",
-  role: "Fullstack Developer",
+  role: "Desarrollador de Software Backend",
   email: "jahazielvazquez19@gmail.com",
   phone: "+52 276 101 65 09",
   location: "México",
@@ -13,75 +13,82 @@ const personalInfo = {
   website: "jahaziel.is-a.dev"
 };
 
-const summary = "Specializing in backend development with Django, Flask, and PostgreSQL, I create robust and scalable solutions for the modern web. Experienced in building RESTful APIs and full-stack applications, my focus is on delivering high-quality, efficient software.";
+const summary = "Especializado en desarrollo backend con Python, Django, Flask y PostgreSQL. Enfocado en diseñar APIs RESTful, modelado relacional de datos y sistemas en producción escalables y mantenibles.";
 
 const skills = [
-  { category: "Backend", items: ["Django", "Flask", "FastAPI", "RESTful APIs", "Python 3+"] },
-  { category: "Frontend", items: ["JavaScript (ES6+)", "HTML5", "CSS3", "Tailwind CSS"] },
-  { category: "Databases", items: ["PostgreSQL", "MySQL", "SQLite", "SQLAlchemy", "Django ORM", "Mongo DB"] },
-  { category: "Tools", items: ["Git", "GitHub", "Linux", "VS Code", "Postman"] },
+  { category: "Backend", items: ["Python 3+", "Django", "Flask", "Django REST Framework", "RESTful APIs"] },
+  { category: "Frontend", items: ["React", "Astro", "JavaScript (ES6+)", "HTML5", "CSS3"] },
+  { category: "Bases de Datos", items: ["PostgreSQL", "MySQL", "SQLite", "SQLAlchemy", "Django ORM"] },
+  { category: "Infraestructura & Herramientas", items: ["Docker", "Linux", "Git", "GitHub", "Postman"] },
 ];
 
 const projects = [
   {
-    title: "Mercadito - School Ecommerce System",
-    role: "Full Stack Developer",
+    title: "GPI Cards — Plataforma de Fidelización Digital",
+    role: "Backend / Full Stack Developer",
     points: [
-      "Engineered a robust backend for a school e-commerce platform using Flask and SQLAlchemy.",
-      "Implemented secure authentication, inventory management, order tracking, and an email notification system.",
-      "Utilized Python and Flask-Mail to ensure seamless communication within the platform."
+      "Plataforma de fidelización digital para cafeterías locales con tarjetas QR, seguimiento de visitas y pase en Google Wallet.",
+      "Arquitectura modular en Django y PostgreSQL con autenticación por roles y endpoints REST."
     ],
-    tech: ["Flask", "SQLAlchemy", "Flask-Mail", "Python"]
+    tech: ["Python", "Django", "PostgreSQL", "Google Wallet", "Docker"]
   },
   {
-    title: "SIGES - Integral School Management System",
+    title: "Office Express — Catálogo Digital de Papelería",
     role: "Full Stack Developer",
     points: [
-      "Developed a comprehensive system for academic processes, student registration, and admissions using an MVT architecture.",
-      "Integrated Django, PostgreSQL, Bootstrap, and JavaScript to manage complex administrative workflows."
+      "Catálogo web y gestor administrativo para organizar inventario, categorías y publicación selectiva de artículos.",
+      "Frontend desacoplado en React conectado a API REST en Django."
     ],
-    tech: ["Django", "PostgreSQL", "Bootstrap", "JavaScript"]
+    tech: ["React", "Django", "PostgreSQL", "REST API"]
   },
   {
-    title: "Contact Application",
+    title: "Mercadito — Sistema de Comercio Electrónico Escolar",
     role: "Backend Developer",
     points: [
-      "Built a secure CRUD application for contact management with robust authentication and data export functionalities.",
-      "Leveraged React, Flask, Mongo DB, and JWT for a full-stack solution."
+      "Backend construido con Flask y SQLAlchemy para gestión de pedidos, autenticación y notificaciones transaccionales con Flask-Mail."
     ],
-    tech: ["React", "Flask", "Mongo DB", "JWT"]
+    tech: ["Python", "Flask", "SQLAlchemy", "Flask-Mail"]
+  },
+  {
+    title: "Sistema de Inventario Universitario",
+    role: "Full Stack Developer",
+    points: [
+      "Sistema para el control de stock, movimientos de productos y acceso basado en roles en entorno universitario."
+    ],
+    tech: ["Django", "PostgreSQL", "REST", "React"]
   }
 ];
 
 const education = [
   {
-    degree: "Associate of Applied Science (TSU Equivalent) in Software Development",
-    status: "Completed",
+    degree: "Técnico Superior Universitario en Desarrollo de Software",
+    status: "Completado",
     institution: "Universidad Tecnológica de Oriental, México"
   },
   {
-    degree: "Bachelor of Science in Engineering",
-    status: "In Progress",
+    degree: "Ingeniería en Desarrollo y Gestión de Software",
+    status: "En Curso",
     institution: "Universidad Tecnológica de Oriental, México",
-    note: "Expected Graduation: 2027"
+    note: "Graduación Esperada: 2027"
   }
 ];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>CV - {personalInfo.name}</title>
     <style>
         @media print {
             @page { margin: 0.5cm; size: auto; }
-            body { 
-                -webkit-print-color-adjust: exact; 
-                print-color-adjust: exact; 
-                background: white; 
-                font-size: 9pt;
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background: white;
+                font-size: 10pt;
             }
             .no-print { display: none !important; }
             a { text-decoration: none; color: black; }
@@ -92,40 +99,32 @@ const education = [
                 width: 100% !important;
                 max-width: 100% !important;
             }
-            /* Compact spacing for print */
             h1 { font-size: 22pt !important; margin-bottom: 2px !important; }
             h2 { font-size: 12pt !important; margin-bottom: 8px !important; }
             h3 { font-size: 11pt !important; margin-top: 10px !important; margin-bottom: 4px !important; border-bottom: 1px solid #e2e8f0; }
             section { margin-bottom: 8px !important; }
             p, li { line-height: 1.3 !important; }
-            
-            /* Avoid breaking elements across pages */
             .break-avoid { break-inside: avoid; page-break-inside: avoid; }
         }
     </style>
 </head>
 <body class="bg-gray-100 text-slate-800 font-sans p-0 m-0 min-h-screen flex flex-col items-center">
-
-    <!-- Toolbar -->
     <div class="no-print fixed top-0 left-0 w-full bg-slate-900 text-white p-4 shadow-lg z-50 flex justify-between items-center">
         <a href="/" class="flex items-center gap-2 hover:text-primary transition-colors text-sm font-medium">
             <ArrowLeft size={18} />
-            Back to Portfolio
+            Volver al Portafolio
         </a>
         <button onclick="window.print()" class="flex items-center gap-2 bg-primary hover:bg-blue-600 px-4 py-2 rounded-lg transition-colors font-medium text-sm shadow-lg shadow-blue-500/20">
             <Printer size={18} />
-            Print / Save PDF
+            Imprimir / Guardar PDF
         </button>
     </div>
 
-    <!-- CV Page (A4 sized approximation) -->
     <main class="bg-white w-full max-w-[210mm] min-h-[297mm] p-[15mm] md:p-[20mm] my-0 md:my-8 shadow-xl md:rounded-sm mx-auto relative mt-20 md:mt-24">
-        
-        <!-- Header -->
         <header class="border-b-2 border-slate-100 pb-8 mb-8 print:pb-4 print:mb-4">
             <h1 class="text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">{personalInfo.name}</h1>
             <h2 class="text-xl text-primary font-medium mb-6 print:mb-4">{personalInfo.role}</h2>
-            
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-8 text-sm text-slate-600 print:grid-cols-3 print:gap-y-1 print:text-xs">
                 <div class="flex items-center gap-2">
                     <Mail size={16} className="text-slate-400" />
@@ -145,42 +144,34 @@ const education = [
                 </div>
                 <div class="flex items-center gap-2">
                     <Linkedin size={16} className="text-slate-400" />
-                    <a href={`https://${personalInfo.linkedin}`} target="_blank">linkedin.com/in/jahaziel-vazquez</a>
+                    <a href={`https://${personalInfo.linkedin}`} target="_blank">{personalInfo.linkedin}</a>
                 </div>
                 <div class="flex items-center gap-2">
                     <Github size={16} className="text-slate-400" />
-                    <a href={`https://${personalInfo.github}`} target="_blank">github.com/Jahaziel-19</a>
+                    <a href={`https://${personalInfo.github}`} target="_blank">{personalInfo.github}</a>
                 </div>
             </div>
         </header>
 
-        <!-- Summary -->
         <section class="mb-8 print:mb-4 break-avoid">
-            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1 mb-3">Professional Summary</h3>
-            <p class="text-slate-700 leading-relaxed text-justify">
-                {summary}
-            </p>
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1 mb-3">Perfil Profesional</h3>
+            <p class="text-slate-700 leading-relaxed text-justify">{summary}</p>
         </section>
 
-        <!-- Skills -->
         <section class="mb-8 print:mb-4 break-avoid">
-            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1 mb-4 print:mb-2">Technical Skills</h3>
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1 mb-4 print:mb-2">Habilidades Técnicas</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 print:grid-cols-2 print:gap-2">
                 {skills.map(group => (
                     <div class="break-avoid">
                         <h4 class="font-semibold text-slate-800 mb-1 text-sm">{group.category}</h4>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            {group.items.join(", ")}
-                        </p>
+                        <p class="text-sm text-slate-600 leading-relaxed">{group.items.join(", ")}</p>
                     </div>
                 ))}
             </div>
         </section>
 
-        <!-- Experience / Projects -->
         <section class="mb-8 print:mb-4">
-            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1 mb-6 print:mb-3">Featured Projects</h3>
-            
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1 mb-6 print:mb-3">Proyectos Destacados</h3>
             <div class="space-y-6 print:space-y-4">
                 {projects.map(project => (
                     <div class="break-avoid">
@@ -195,9 +186,7 @@ const education = [
                         </ul>
                         <div class="flex flex-wrap gap-2">
                             {project.tech.map(t => (
-                                <span class="text-xs text-slate-500 border border-slate-200 px-1.5 py-0.5 rounded bg-slate-50">
-                                    {t}
-                                </span>
+                                <span class="text-xs text-slate-500 border border-slate-200 px-1.5 py-0.5 rounded bg-slate-50">{t}</span>
                             ))}
                         </div>
                     </div>
@@ -205,9 +194,8 @@ const education = [
             </div>
         </section>
 
-        <!-- Education -->
         <section class="mb-8 print:mb-0 break-avoid">
-            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1 mb-4 print:mb-2">Education</h3>
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1 mb-4 print:mb-2">Educación</h3>
             <div class="space-y-4 print:space-y-2">
                 {education.map(edu => (
                     <div class="break-avoid">

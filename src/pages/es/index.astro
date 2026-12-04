@@ -1,20 +1,16 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Header.astro';
-import Hero from '../../components/Hero.astro';
-import Skills from '../../components/Skills.astro';
-import Projects from '../../components/Projects.astro';
-import Contact from '../../components/Contact.astro';
-import Footer from '../../components/Footer.astro';
+// Redirección suave para mantener compatibilidad con enlaces antiguos a /es
 ---
-
-<Layout title="Jesús Jahaziel Sánchez Vázquez | Portafolio Fullstack Developer" lang="es">
-	<Header />
-	<main>
-		<Hero />
-		<Skills />
-		<Projects />
-		<Contact />
-	</main>
-	<Footer />
-</Layout>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content="0;url=/" />
+    <link rel="canonical" href="https://jahaziel.is-a.dev/" />
+    <title>Redirigiendo...</title>
+  </head>
+  <body>
+    <script is:inline>window.location.replace('/');</script>
+    <p><a href="/">Ir al portafolio</a></p>
+  </body>
+</html>

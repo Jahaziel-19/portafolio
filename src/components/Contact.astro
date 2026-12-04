@@ -1,137 +1,248 @@
 ---
-import { Mail, MapPin, Phone } from 'lucide-react';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+
+const formEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || 'https://formspree.io/f/xwvpaleb';
+const whatsappHref = `https://wa.me/522761016509?text=${encodeURIComponent(t('contact.whatsappMessage'))}`;
 ---
 
-<section id="contact" class="py-20 bg-slate-800/50">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16">
-      <h2 class="text-3xl md:text-4xl font-bold mb-4">{t('contact.title')}</h2>
-      <div class="w-20 h-1 bg-primary mx-auto rounded-full"></div>
-      <p class="mt-4 text-slate-400">
-        {t('contact.description')}
+<section class="contact" id="contacto">
+  <div class="contact-side">
+    <div class="section-sticky-head reveal">
+      <h2><span class="underline">{t('contact.heading')}</span></h2>
+    </div>
+    <div class="contact-info reveal">
+      <p>{t('contact.subtitle')}</p>
+      <div class="social-links">
+        <a
+          class="social-btn"
+          href="https://github.com/Jahaziel-19"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          title="GitHub"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+          </svg>
+        </a>
+
+        <a
+          class="social-btn"
+          href="https://www.linkedin.com/in/jahaziel-vazquez"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn"
+          title="LinkedIn"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+          </svg>
+        </a>
+
+        <a
+          class="social-btn"
+          href="mailto:jahazielvazquez19@gmail.com"
+          aria-label="jahazielvazquez19@gmail.com"
+          title="jahazielvazquez19@gmail.com"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+          </svg>
+        </a>
+
+        <a
+          class="social-btn"
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp (+52 276 101 65 09)"
+          title="WhatsApp (+52 276 101 65 09)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <form class="contact-form reveal" id="contactForm" action={formEndpoint} method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="contactName">{t('contact.form.name')}</label>
+        <input
+          class="form-control"
+          type="text"
+          id="contactName"
+          name="name"
+          placeholder={t('contact.form.namePlaceholder')}
+          required
+        />
+      </div>
+      <div class="form-group">
+        <label for="contactEmail">{t('contact.form.email')}</label>
+        <input
+          class="form-control"
+          type="email"
+          id="contactEmail"
+          name="email"
+          placeholder={t('contact.form.emailPlaceholder')}
+          required
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="contactMessage">{t('contact.form.message')}</label>
+      <textarea
+        class="form-control"
+        id="contactMessage"
+        name="message"
+        rows="4"
+        placeholder={t('contact.form.messagePlaceholder')}
+        required
+      ></textarea>
+    </div>
+
+    <div class="form-footer">
+      <button class="btn" type="submit" id="submitBtn">
+        {t('contact.form.submit')} <span aria-hidden="true">↗</span>
+      </button>
+      <p class="privacy-inline">
+        {t('contact.privacy.prefix')}{' '}
+        <button type="button" class="privacy-trigger" id="openPrivacyModal">
+          {t('contact.privacy.link')}
+        </button>.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-      <div>
-        <h3 class="text-xl font-bold text-white mb-6">{t('contact.info.title')}</h3>
-        <div class="space-y-6">
-          <div class="flex items-start">
-            <div class="flex-shrink-0 w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center border border-slate-800 text-primary">
-              <Mail className="w-6 h-6" />
-            </div>
-            <div class="ml-4">
-              <p class="text-sm font-medium text-slate-400">{t('contact.email')}</p>
-              <a href="mailto:jahazielvazquez19@gmail.com" class="text-lg text-white hover:text-primary transition-colors">
-                jahazielvazquez19@gmail.com
-              </a>
-            </div>
-          </div>
-          
-          <div class="flex items-start">
-            <div class="flex-shrink-0 w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center border border-slate-800 text-primary">
-              <MapPin className="w-6 h-6" />
-            </div>
-            <div class="ml-4">
-              <p class="text-sm font-medium text-slate-400">{t('contact.location')}</p>
-              <p class="text-lg text-white">{t('contact.location.value')}</p>
-            </div>
-          </div>
-
-          <div class="flex items-start">
-            <div class="flex-shrink-0 w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center border border-slate-800 text-primary">
-              <Phone className="w-6 h-6" />
-            </div>
-            <div class="ml-4">
-              <p class="text-sm font-medium text-slate-400">{t('contact.phone')}</p>
-              <p class="text-lg text-white">+52 276 101 65 09</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <form 
-        action="https://formspree.io/f/xwvpaleb"
-        method="POST" 
-        class="space-y-4"
-        id="contact-form"
-      >
-        <div>
-          <label for="name" class="block text-sm font-medium text-slate-300 mb-1">{t('contact.form.name')}</label>
-          <input type="text" id="name" name="name" required class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-slate-500 outline-none transition-all" placeholder={t('contact.form.name.placeholder')} />
-        </div>
-        <div>
-          <label for="email" class="block text-sm font-medium text-slate-300 mb-1">{t('contact.form.email')}</label>
-          <input type="email" id="email" name="email" required class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-slate-500 outline-none transition-all" placeholder={t('contact.form.email.placeholder')} />
-        </div>
-        <div>
-          <label for="message" class="block text-sm font-medium text-slate-300 mb-1">{t('contact.form.message')}</label>
-          <textarea id="message" name="message" rows="4" required class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-slate-500 outline-none transition-all" placeholder={t('contact.form.message.placeholder')}></textarea>
-        </div>
-        <button type="submit" id="submit-btn" class="w-full px-6 py-3 bg-primary hover:bg-blue-600 text-white font-medium rounded-lg transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed">
-          {t('contact.form.submit')}
-        </button>
-        <p id="form-status" class="mt-4 text-center text-sm font-medium hidden"></p>
-      </form>
-    </div>
-  </div>
+    <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+  </form>
 </section>
 
-<script define:vars={{ sendingText: t('contact.form.sending'), successText: t('contact.form.success'), errorText: t('contact.form.error') }}>
-  const form = document.getElementById('contact-form');
-  const status = document.getElementById('form-status');
-  const submitBtn = document.getElementById('submit-btn');
+<!-- Modal de Aviso de Privacidad -->
+<div
+  class="privacy-modal-backdrop hidden"
+  id="privacyModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="privacyModalTitle"
+>
+  <div class="privacy-modal-card">
+    <div class="privacy-modal-header">
+      <h3 id="privacyModalTitle">{t('privacy.modal.title')}</h3>
+      <button
+        type="button"
+        class="privacy-modal-close"
+        id="closePrivacyModal"
+        aria-label={t('privacy.modal.close')}
+        title={t('privacy.modal.close')}
+      >
+        ✕
+      </button>
+    </div>
+    <div class="privacy-modal-body">
+      <p>{t('privacy.modal.p1')}</p>
+      <p>{t('privacy.modal.p2')}</p>
+      <p>{t('privacy.modal.p3')}</p>
+      <p>{t('privacy.modal.p4')}</p>
+    </div>
+  </div>
+</div>
 
-  if (form) {
-    form.addEventListener('submit', async function(e) {
+<script
+  define:vars={{
+    sendingText: t('contact.form.sending'),
+    successText: t('contact.form.success'),
+    errorText: t('contact.form.error'),
+    toastText: t('project.toast.messageSent'),
+  }}
+>
+  const form = document.getElementById('contactForm');
+  const statusEl = document.getElementById('formStatus');
+  const submitBtn = document.getElementById('submitBtn');
+
+  const toastBox = document.getElementById('toastBox');
+  let toastTimer = null;
+  function showToast(message) {
+    if (!toastBox) return;
+    toastBox.textContent = message;
+    toastBox.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastBox.classList.remove('show'), 3200);
+  }
+
+  if (form && statusEl && submitBtn) {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      
-      if (!status || !submitBtn) return;
+      statusEl.textContent = '';
+      statusEl.classList.remove('error');
 
-      // Reset status
-      status.classList.add('hidden');
-      status.classList.remove('text-green-400', 'text-red-400');
-      
-      // Loading state
       submitBtn.disabled = true;
-      const originalBtnText = submitBtn.textContent;
+      const originalHtml = submitBtn.innerHTML;
       submitBtn.textContent = sendingText;
 
       try {
         const response = await fetch(form.action, {
           method: form.method,
           body: new FormData(form),
-          headers: {
-            'Accept': 'application/json'
-          }
+          headers: { Accept: 'application/json' },
         });
 
         if (response.ok) {
-          status.textContent = successText;
-          status.classList.remove('hidden');
-          status.classList.add('text-green-400');
+          statusEl.textContent = successText;
+          showToast(toastText);
           form.reset();
         } else {
-          const data = await response.json();
-          if (Object.hasOwn(data, 'errors')) {
-            status.textContent = data["errors"].map((error) => error["message"]).join(", ");
+          const data = await response.json().catch(() => null);
+          if (data && Object.hasOwn(data, 'errors')) {
+            statusEl.textContent = data.errors.map((err) => err.message).join(', ');
           } else {
-            status.textContent = errorText;
+            statusEl.textContent = errorText;
           }
-          status.classList.remove('hidden');
-          status.classList.add('text-red-400');
+          statusEl.classList.add('error');
         }
-      } catch (error) {
-        status.textContent = errorText;
-        status.classList.remove('hidden');
-        status.classList.add('text-red-400');
+      } catch {
+        statusEl.textContent = errorText;
+        statusEl.classList.add('error');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = originalBtnText;
+        submitBtn.innerHTML = originalHtml;
+      }
+    });
+  }
+
+  // Modal de aviso de privacidad
+  const privacyModal = document.getElementById('privacyModal');
+  const openPrivacyBtn = document.getElementById('openPrivacyModal');
+  const closePrivacyBtn = document.getElementById('closePrivacyModal');
+
+  function closeModal() {
+    if (!privacyModal) return;
+    privacyModal.classList.add('hidden');
+    document.body.style.overflow = '';
+    if (openPrivacyBtn) openPrivacyBtn.focus();
+  }
+
+  if (privacyModal && openPrivacyBtn && closePrivacyBtn) {
+    openPrivacyBtn.addEventListener('click', () => {
+      privacyModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      closePrivacyBtn.focus();
+    });
+
+    closePrivacyBtn.addEventListener('click', closeModal);
+
+    privacyModal.addEventListener('click', (e) => {
+      if (e.target === privacyModal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !privacyModal.classList.contains('hidden')) {
+        closeModal();
       }
     });
   }
