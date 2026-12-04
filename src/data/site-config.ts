@@ -41,7 +41,7 @@ export const PROJECT_LINKS: Record<string, ProjectLinks> = {
   'mercadito': {
     // TODO(config): URL de producción de Mercadito
     liveUrl: '',
-    githubUrl: 'https://github.com/Jahaziel-19/Mercadito',
+    githubUrl: '',
     videoUrl:
       'https://res.cloudinary.com/fvrhe4ec/video/upload/v1796371066/Mercadito.mp4',
   },
