@@ -61,7 +61,7 @@ export const ui = {
       'El envío del formulario se procesa mediante el servicio Formspree únicamente para hacer llegar tu mensaje a mi bandeja de correo. Tus datos no se venden, ceden ni comparten con terceros con fines comerciales.',
     'privacy.modal.p4':
       'Puedes solicitar la eliminación o aclaración sobre tu información en cualquier momento escribiendo a jahazielvazquez19@gmail.com.',
-    'footer.copy': 'JV. — Jesús Jahaziel Sánchez Vázquez. Hecho con curiosidad.',
+    'footer.copy': 'JV. — Jesús Jahaziel Sánchez Vázquez.',
     'project.back': '← Todos los proyectos',
     'project.nav.projects': 'Proyecto',
     'project.nav.media': 'Multimedia',

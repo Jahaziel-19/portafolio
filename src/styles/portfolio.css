@@ -1455,6 +1455,7 @@ textarea.form-control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   transition: transform .2s;
 }
 
@@ -1463,9 +1464,12 @@ textarea.form-control {
   border-color: var(--blue);
 }
 
+.stack-badge img,
 .stack-badge svg {
-  width: 24px;
-  height: 24px;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  display: block;
 }
 
 .arch-list {
