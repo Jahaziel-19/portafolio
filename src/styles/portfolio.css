@@ -1483,6 +1483,8 @@ textarea.form-control {
   font-size: 1rem;
   margin: 0;
   line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .arch-dots {
@@ -1738,6 +1740,7 @@ footer.site-footer {
   }
   .arch-item {
     flex: 0 0 100%;
+    min-width: 0;
     scroll-snap-align: start;
     display: flex;
     flex-direction: column;
