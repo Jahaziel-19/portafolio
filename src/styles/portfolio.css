@@ -1412,12 +1412,18 @@ textarea.form-control {
   flex-wrap: wrap;
 }
 
-/* Desktop: hide duplicated set */
+/* Se oculta la copia duplicada que usa la marquesina de la portada */
 .project-stack-icons .tech-set[aria-hidden="true"] {
   display: none;
 }
 
-/* Desktop: no marquee, just wrap */
+/* El stack del proyecto no usa marquesina: los iconos se envuelven siempre */
+.project-stack-icons.tech-marquee {
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 .project-stack-icons .tech-track {
   animation: none;
   width: 100%;
@@ -1428,27 +1434,6 @@ textarea.form-control {
   flex-wrap: wrap;
   gap: 24px;
   padding-right: 0;
-}
-
-/* Mobile: enable marquee */
-@media (max-width: 768px) {
-  .project-stack-icons {
-    overflow: hidden;
-    width: 100%;
-  }
-  .project-stack-icons .tech-track {
-    animation: tech-scroll 22s linear infinite;
-    width: max-content;
-    flex-wrap: nowrap;
-  }
-  .project-stack-icons .tech-set {
-    flex-wrap: nowrap;
-    gap: 28px;
-    padding-right: 28px;
-  }
-  .project-stack-icons .tech-set[aria-hidden="true"] {
-    display: flex;
-  }
 }
 
 .stack-badge {
